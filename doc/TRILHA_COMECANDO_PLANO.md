@@ -3,8 +3,8 @@
 ## Status: PENDENTE
 
 ## Referências de Conteúdo
-- `/home/nmaldaner/projetos/N8Nb/doc/n8n2026/guia_aprendizado_n8n_2026.md`
-- `/home/nmaldaner/projetos/N8Nb/doc/n8n2026/resumo_video_n8n_2026.md`
+- `/home/nmaldaner/projetos/arckhe-n8nb/doc/n8n2026/guia_aprendizado_n8n_2026.md`
+- `/home/nmaldaner/projetos/arckhe-n8nb/doc/n8n2026/resumo_video_n8n_2026.md`
 
 ## Padrêo a Seguir
 - Arquivo modelo: `iniciante.html`

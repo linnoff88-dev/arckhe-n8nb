@@ -246,7 +246,7 @@ def create_all_nodes():
     }
 
     for filename, content in nodes.items():
-        filepath = f'/home/nmaldaner/projetos/N8Nb/conteudo/{filename}.html'
+        filepath = f'/home/nmaldaner/projetos/arckhe-n8nb/conteudo/{filename}.html'
         with open(filepath, 'w', encoding='utf-8') as f:
             f.write(content)
         print(f"✅ {filename}.html criado com conteúdo REAL!")

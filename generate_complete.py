@@ -165,7 +165,7 @@ def gerar_node_html(node):
 all_nodes_html = "\n".join([gerar_node_html(n) for n in nodes_data])
 
 # Salvar em arquivo temporário
-with open('/home/nmaldaner/projetos/N8Nb/nodes_section.html', 'w') as f:
+with open('/home/nmaldaner/projetos/arckhe-n8nb/nodes_section.html', 'w') as f:
     f.write(all_nodes_html)
 
 print(f"✅ Gerados {len(nodes_data)} nodes HTML")
