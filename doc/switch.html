@@ -1,236 +1,73 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Switch - n8n Cheatsheet</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+<!DOCTYPE html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
         }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-            color: #333;
-        }
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            overflow: hidden;
-        }
-        .header {
-            background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
-            color: white;
-            padding: 40px;
-            text-align: center;
-        }
-        .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-        }
-        .header .subtitle {
-            font-size: 1.2em;
-            opacity: 0.95;
-        }
-        .content {
-            padding: 40px;
-        }
-        .section {
-            margin-bottom: 35px;
-        }
-        .section h2 {
-            color: #FF9800;
-            font-size: 1.8em;
-            margin-bottom: 15px;
-            padding-bottom: 10px;
-            border-bottom: 3px solid #FF9800;
-        }
-        .section h3 {
-            color: #667eea;
-            font-size: 1.4em;
-            margin: 25px 0 15px 0;
-        }
-        .section p {
-            line-height: 1.8;
-            margin-bottom: 15px;
-            font-size: 1.05em;
-        }
-        ul {
-            margin: 15px 0;
-            padding-left: 25px;
-        }
-        ul li {
-            margin-bottom: 12px;
-            line-height: 1.7;
-            font-size: 1.05em;
-        }
-        .highlight-box {
-            background: #f8f9fa;
-            border-left: 5px solid #FF9800;
-            padding: 20px;
-            margin: 20px 0;
-            border-radius: 5px;
-        }
-        .steps {
-            background: #e8f4f8;
-            padding: 25px;
-            border-radius: 10px;
-            margin: 20px 0;
-        }
-        .steps ol {
-            padding-left: 25px;
-        }
-        .steps li {
-            margin-bottom: 15px;
-            line-height: 1.7;
-        }
-        .example {
-            background: #fff3cd;
-            border-left: 5px solid #ffc107;
-            padding: 20px;
-            margin: 20px 0;
-            border-radius: 5px;
-        }
-        .footer {
-            background: #2c3e50;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            font-size: 0.9em;
-        }
-        strong {
-            color: #FF9800;
-        }
-        code {
-            background: #f4f4f4;
-            padding: 2px 6px;
-            border-radius: 3px;
-            font-family: 'Courier New', monospace;
-            color: #e83e8c;
-        }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>Switch</h1>
-            <div class="subtitle">IF Turbinado para Múltiplos Caminhos</div>
-        </div>
-
-        <div class="content">
-            <div class="section">
-                <h2>O que o Switch Faz</h2>
-                <p>O nó Switch no n8n é como um nó IF turbinado, permitindo que seus workflows se ramifiquem em muitos caminhos diferentes, nêo apenas dois, baseado em regras de roteamento customizadas que você define.</p>
-
-                <ul>
-                    <li><strong>Roteia itens recebidos</strong> para um de vários ramos de saída, dependendo do valor de um campo ou do resultado de uma expressêo</li>
-                    <li><strong>Substitui longas cadeias de nós IF</strong> ou lógica complexa com um único nó para clareza e manutenibilidade</li>
-                    <li><strong>Suporta quantas saídas você precisar</strong>, cada uma com sua própria regra de correspondência (ex: 10 códigos de status possíveis, 5 cidades ou quaisquer categorias que desejar)</li>
-                </ul>
-            </div>
-
-            <div class="section">
-                <h2>Principais Casos de Uso</h2>
-                <ul>
-                    <li><strong>Roteamento Multi-direcional:</strong> Enviar faturas para diferentes endereços de email/nós de email baseado no ID do departamento</li>
-                    <li><strong>Alternância de Ações:</strong> Acionar diferentes ações para cada evento possível ou papel de usuário</li>
-                    <li><strong>Categorizaçêo de Dados:</strong> Categorizar automaticamente requisições, mensagens ou tarefas recebidas por tipo ou urgência</li>
-                    <li><strong>Simplificar Lógica:</strong> Substituir múltiplos nós IF conectados em sequência com um único Switch para workflows muito mais limpos</li>
-                </ul>
-            </div>
-
-            <div class="section">
-                <h2>Como Configurar e Usar</h2>
-                <div class="steps">
-                    <ol>
-                        <li><strong>Inserir o Nó:</strong> Posicione-o em qualquer ponto onde seu workflow precisa se ramificar por mais de duas possibilidades</li>
-
-                        <li><strong>Configurar Regras:</strong> Para cada saída, defina uma comparaçêo, pode ser uma verificaçêo de valor, correspondência a uma string, número ou uma expressêo
-                            <ul>
-                                <li><strong>Exemplo:</strong> Saída 1 pode corresponder a "status = 'pending'", Saída 2 "status = 'approved'", etc.</li>
-                                <li>Você pode adicionar quantas saídas ("rotas") forem necessárias e dar a cada uma um rótulo customizado para clareza</li>
-                            </ul>
-                        </li>
-
-                        <li><strong>Tratamento de Fallback:</strong> Opcionalmente defina uma rota padrêo para "sem correspondência", útil para logging ou tratamento de erros</li>
-
-                        <li><strong>Ações Downstream:</strong> Conecte um pipeline de processamento diferente, notificaçêo ou chamada externa sob cada ramo para lidar com dados roteados apropriadamente</li>
-                    </ol>
-                </div>
-            </div>
-
-            <div class="section">
-                <h2>Melhores Práticas e Dicas</h2>
-                <div class="highlight-box">
-                    <ul>
-                        <li><strong>Use nós Switch</strong> para manter a lógica de ramificaçêo legível e visual, especialmente quando há várias condições para corresponder</li>
-                        <li><strong>Rotule claramente cada saída</strong> para manutençêo e debugging de workflow mais fáceis</li>
-                        <li><strong>Para condições complexas</strong> (como "amount > 1000 and status = 'pending'"), use expressões nas regras de correspondência</li>
-                        <li><strong>Combine com nós IF</strong> para lógica hierárquica ou aninhada, mas deixe o Switch lidar com todos os casos multi-direcionais para prevenir expansêo de lógica</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="section">
-                <h2>Exemplo Prático</h2>
-                <div class="example">
-                    <h3>Cenário: Roteamento de Pedidos por Tipo</h3>
-                    <p>Um webhook envia pedidos com um campo "order_type".</p>
-
-                    <p><strong>O nó Switch produz saídas para diferentes ramos:</strong></p>
-                    <ul>
-                        <li><strong>"retail"</strong> - Rota para sistema de varejo</li>
-                        <li><strong>"wholesale"</strong> - Rota para sistema de atacado</li>
-                        <li><strong>"international"</strong> - Rota para processamento internacional</li>
-                        <li><strong>"fallback"</strong> - Se order_type for qualquer outra coisa</li>
-                    </ul>
-
-                    <p>Cada ramo entêo envia dados para sua própria cadeia de automaçêo de atendimento ou relatórios.</p>
-
-                    <p><strong>Resultado:</strong> O nó Switch é essencial para automaçêo expressiva e modular no n8n, permitindo que você roteie, classifique e processe dados através de uma ampla gama de cenários de workflow, tudo a partir de um nó.</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer">
-            <p>n8n Cheatsheet - Switch Node | Baseado em "Master n8n with 17 Nodes" by Nate Herk</p>
-        </div>
-    </div>
-</body>
-</html>
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>Switch - n8n Cheatsheet</title> <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#667eea 0,#764ba2 100%);min-height:100vh;padding:20px;color:#333}.container{max-width:900px;margin:0 auto;background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden}.header{background:linear-gradient(135deg,#ff9800 0,#f57c00 100%);color:#fff;padding:40px;text-align:center}.header h1{font-size:2.5em;margin-bottom:10px;text-shadow:2px 2px 4px rgba(0,0,0,.2)}.header .subtitle{font-size:1.2em;opacity:.95}.content{padding:40px}.section{margin-bottom:35px}.section h2{color:#ff9800;font-size:1.8em;margin-bottom:15px;padding-bottom:10px;border-bottom:3px solid #ff9800}.section h3{color:#667eea;font-size:1.4em;margin:25px 0 15px 0}.section p{line-height:1.8;margin-bottom:15px;font-size:1.05em}ul{margin:15px 0;padding-left:25px}ul li{margin-bottom:12px;line-height:1.7;font-size:1.05em}.highlight-box{background:#f8f9fa;border-left:5px solid #ff9800;padding:20px;margin:20px 0;border-radius:5px}.steps{background:#e8f4f8;padding:25px;border-radius:10px;margin:20px 0}.steps ol{padding-left:25px}.steps li{margin-bottom:15px;line-height:1.7}.example{background:#fff3cd;border-left:5px solid #ffc107;padding:20px;margin:20px 0;border-radius:5px}.footer{background:#2c3e50;color:#fff;text-align:center;padding:20px;font-size:.9em}strong{color:#ff9800}code{background:#f4f4f4;padding:2px 6px;border-radius:3px;font-family:'Courier New',monospace;color:#e83e8c}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body> <div class="container"> <div class="header"> <h1>Switch</h1> <div class="subtitle">IF Turbinado para Múltiplos Caminhos</div> </div> <div class="content"> <div class="section"> <h2>O que o Switch Faz</h2> <p>O nó Switch no n8n é como um nó IF turbinado, permitindo que seus workflows se ramifiquem em muitos caminhos diferentes, não apenas dois, baseado em regras de roteamento customizadas que você define.</p> <ul> <li><strong>Roteia itens recebidos</strong> para um de vários ramos de saída, dependendo do valor de um campo ou do resultado de uma expressão</li> <li><strong>Substitui longas cadeias de nós IF</strong> ou lógica complexa com um único nó para clareza e manutenibilidade</li> <li><strong>Suporta quantas saídas você precisar</strong>, cada uma com sua própria regra de correspondência (ex: 10 códigos de status possíveis, 5 cidades ou quaisquer categorias que desejar)</li> </ul> </div> <div class="section"> <h2>Principais Casos de Uso</h2> <ul> <li><strong>Roteamento Multi-direcional:</strong> Enviar faturas para diferentes endereços de email/nós de email baseado no ID do departamento</li> <li><strong>Alternância de Ações:</strong> Acionar diferentes ações para cada evento possível ou papel de usuário</li> <li><strong>Categorização de Dados:</strong> Categorizar automaticamente requisições, mensagens ou tarefas recebidas por tipo ou urgência</li> <li><strong>Simplificar Lógica:</strong> Substituir múltiplos nós IF conectados em sequência com um único Switch para workflows muito mais limpos</li> </ul> </div> <div class="section"> <h2>Como Configurar e Usar</h2> <div class="steps"> <ol> <li><strong>Inserir o Nó:</strong> Posicione-o em qualquer ponto onde seu workflow precisa se ramificar por mais de duas possibilidades</li> <li><strong>Configurar Regras:</strong> Para cada saída, defina uma comparação, pode ser uma verificação de valor, correspondência a uma string, número ou uma expressão <ul> <li><strong>Exemplo:</strong> Saída 1 pode corresponder a "status = 'pending'", Saída 2 "status = 'approved'", etc.</li> <li>Você pode adicionar quantas saídas ("rotas") forem necessárias e dar a cada uma um rótulo customizado para clareza</li> </ul> </li> <li><strong>Tratamento de Fallback:</strong> Opcionalmente defina uma rota padrão para "sem correspondência", útil para logging ou tratamento de erros</li> <li><strong>Ações Downstream:</strong> Conecte um pipeline de processamento diferente, notificação ou chamada externa sob cada ramo para lidar com dados roteados apropriadamente</li> </ol> </div> </div> <div class="section"> <h2>Melhores Práticas e Dicas</h2> <div class="highlight-box"> <ul> <li><strong>Use nós Switch</strong> para manter a lógica de ramificação legível e visual, especialmente quando há várias condições para corresponder</li> <li><strong>Rotule claramente cada saída</strong> para manutenção e debugging de workflow mais fáceis</li> <li><strong>Para condições complexas</strong> (como "amount > 1000 and status = 'pending'"), use expressões nas regras de correspondência</li> <li><strong>Combine com nós IF</strong> para lógica hierárquica ou aninhada, mas deixe o Switch lidar com todos os casos multi-direcionais para prevenir expansão de lógica</li> </ul> </div> </div> <div class="section"> <h2>Exemplo Prático</h2> <div class="example"> <h3>Cenário: Roteamento de Pedidos por Tipo</h3> <p>Um webhook envia pedidos com um campo "order_type".</p> <p><strong>O nó Switch produz saídas para diferentes ramos:</strong></p> <ul> <li><strong>"retail"</strong> - Rota para sistema de varejo</li> <li><strong>"wholesale"</strong> - Rota para sistema de atacado</li> <li><strong>"international"</strong> - Rota para processamento internacional</li> <li><strong>"fallback"</strong> - Se order_type for qualquer outra coisa</li> </ul> <p>Cada ramo então envia dados para sua própria cadeia de automação de atendimento ou relatórios.</p> <p><strong>Resultado:</strong> O nó Switch é essencial para automação expressiva e modular no n8n, permitindo que você roteie, classifique e processe dados através de uma ampla gama de cenários de workflow, tudo a partir de um nó.</p> </div> </div> </div> <div class="footer"> <p>n8n Cheatsheet - Switch Node | Baseado em "Master n8n with 17 Nodes" by Nate Herk</p> </div> </div> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html>

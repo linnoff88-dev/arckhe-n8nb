@@ -1,229 +1,73 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Loop Over Items - n8n Cheatsheet</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+<!DOCTYPE html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
         }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-            color: #333;
-        }
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            overflow: hidden;
-        }
-        .header {
-            background: linear-gradient(135deg, #00BCD4 0%, #0097A7 100%);
-            color: white;
-            padding: 40px;
-            text-align: center;
-        }
-        .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-        }
-        .header .subtitle {
-            font-size: 1.2em;
-            opacity: 0.95;
-        }
-        .content {
-            padding: 40px;
-        }
-        .section {
-            margin-bottom: 35px;
-        }
-        .section h2 {
-            color: #00BCD4;
-            font-size: 1.8em;
-            margin-bottom: 15px;
-            padding-bottom: 10px;
-            border-bottom: 3px solid #00BCD4;
-        }
-        .section h3 {
-            color: #667eea;
-            font-size: 1.4em;
-            margin: 25px 0 15px 0;
-        }
-        .section p {
-            line-height: 1.8;
-            margin-bottom: 15px;
-            font-size: 1.05em;
-        }
-        ul {
-            margin: 15px 0;
-            padding-left: 25px;
-        }
-        ul li {
-            margin-bottom: 12px;
-            line-height: 1.7;
-            font-size: 1.05em;
-        }
-        .highlight-box {
-            background: #f8f9fa;
-            border-left: 5px solid #00BCD4;
-            padding: 20px;
-            margin: 20px 0;
-            border-radius: 5px;
-        }
-        .steps {
-            background: #e8f4f8;
-            padding: 25px;
-            border-radius: 10px;
-            margin: 20px 0;
-        }
-        .steps ol {
-            padding-left: 25px;
-        }
-        .steps li {
-            margin-bottom: 15px;
-            line-height: 1.7;
-        }
-        .example {
-            background: #fff3cd;
-            border-left: 5px solid #ffc107;
-            padding: 20px;
-            margin: 20px 0;
-            border-radius: 5px;
-        }
-        .footer {
-            background: #2c3e50;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            font-size: 0.9em;
-        }
-        strong {
-            color: #00BCD4;
-        }
-        code {
-            background: #f4f4f4;
-            padding: 2px 6px;
-            border-radius: 3px;
-            font-family: 'Courier New', monospace;
-            color: #e83e8c;
-        }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>Loop Over Items</h1>
-            <div class="subtitle">Processamento Sequencial Controlado</div>
-        </div>
-
-        <div class="content">
-            <div class="section">
-                <h2>O que o Loop Faz</h2>
-                <p>O nó Loop Over Items (às vezes mostrado como Split in Batches) no n8n é essencial para processamento sequencial, especialmente ao trabalhar com grandes listas e você quer evitar sobrecarregar APIs, atingir limites de taxa ou esgotar a memória processando muitos itens em paralelo.</p>
-
-                <ul>
-                    <li><strong>Divide uma lista de itens de entrada</strong> em lotes menores e gerenciáveis, frequentemente um de cada vez, processando cada um sequencialmente, em vez de em massa ou paralelo</li>
-                    <li><strong>Mantém suas automações confiáveis e eficientes em recursos</strong>, lidando com limites de API, requisitos de delay e automaçêo de dados em larga escala</li>
-                </ul>
-            </div>
-
-            <div class="section">
-                <h2>Principais Casos de Uso</h2>
-                <ul>
-                    <li><strong>Limitaçêo de Taxa de API:</strong> Enviar requisições com segurança para APIs com limite de taxa, processando apenas uma (ou um punhado) de cada vez</li>
-                    <li><strong>Grandes Datasets:</strong> Automatizar tarefas como enviar emails, atualizar registros de CRM ou fazer scraping de sites para centenas/milhares de itens sem timeouts ou crashes de sistema</li>
-                    <li><strong>Workflows Paginados:</strong> Fazer loop sobre páginas de dados, buscar e processar cada uma por vez, e opcionalmente lidar com tamanho dinâmico de item ou lote</li>
-                    <li><strong>Throttling de Workflow:</strong> Adicionar pausas (com o nó Wait) entre lotes, garantindo conformidade com limites de processamento de terceiros ou backend</li>
-                </ul>
-            </div>
-
-            <div class="section">
-                <h2>Como Funciona</h2>
-                <div class="steps">
-                    <ol>
-                        <li><strong>Adicionar Nó Após Fonte de Dados:</strong> Posicione o nó após um nó produtor de lista (como API, Code, Google Sheets ou nó Aggregate)</li>
-
-                        <li><strong>Definir Tamanho do Lote:</strong> Defina o tamanho do lote, 1 para limites de taxa estritos, ou maior para processamento agrupado</li>
-
-                        <li><strong>Conectar Sua Lógica de Processamento:</strong> Downstream, adicione nós para sua açêo (ex: HTTP Request, Email, Transformaçêo de Dados)</li>
-
-                        <li><strong>Loop de Volta:</strong> Conecte o nó de açêo de volta à entrada "loop" do nó Loop para execuções repetidas até que todos os lotes sejam processados</li>
-
-                        <li><strong>Finalizar e Sair:</strong> Quando todos os itens estiverem completos, a execuçêo do workflow avança da saída "done" do nó Loop</li>
-
-                        <li><strong>Delays Opcionais:</strong> Insira nós Wait para controlar a velocidade de requisiçêo entre iterações se necessário</li>
-                    </ol>
-                </div>
-            </div>
-
-            <div class="section">
-                <h2>Melhores Práticas e Dicas</h2>
-                <div class="highlight-box">
-                    <ul>
-                        <li><strong>Prefira Loop Over Items/Split in Batches</strong> para chamadas de API para evitar banimentos ou falhas com serviços externos</li>
-                        <li><strong>Muitos nós n8n nativamente iteram</strong> através de arrays de entrada, mas loops explícitos fornecem controle preciso e tratamento de erros</li>
-                        <li><strong>Sempre defina uma condiçêo de saída clara</strong> ou lista finita de itens para evitar loops infinitos, especialmente ao fazer scraping ou paginar</li>
-                        <li><strong>Se precisar processar lotes em paralelo</strong>, ajuste o tamanho do lote ou combine nós paralelos e de loop intencionalmente</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="section">
-                <h2>Exemplo Prático</h2>
-                <div class="example">
-                    <h3>Cenário: Enviar Emails com Limite de Taxa</h3>
-                    <p>Você tem 500 contatos para enviar email (com um limite de API de 10 por minuto):</p>
-
-                    <ul>
-                        <li><strong>Use Loop Over Items</strong> (tamanho do lote: 1) e um nó Wait (6 segundos)</li>
-                        <li>O workflow envia um email, pausa, faz loop para o próximo, e repete até que todos os 500 estejam prontos, evitando banimentos e garantindo operaçêo estável</li>
-                    </ul>
-
-                    <p><strong>Resultado:</strong> O nó Loop Over Items torna automações complexas e de larga escala estáveis, controladas e em conformidade com restrições de taxa e memória, uma ferramenta essencial para qualquer construtor sério de n8n.</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer">
-            <p>n8n Cheatsheet - Loop Over Items Node | Baseado em "Master n8n with 17 Nodes" by Nate Herk</p>
-        </div>
-    </div>
-</body>
-</html>
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>Loop Over Items - n8n Cheatsheet</title> <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#667eea 0,#764ba2 100%);min-height:100vh;padding:20px;color:#333}.container{max-width:900px;margin:0 auto;background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden}.header{background:linear-gradient(135deg,#00bcd4 0,#0097a7 100%);color:#fff;padding:40px;text-align:center}.header h1{font-size:2.5em;margin-bottom:10px;text-shadow:2px 2px 4px rgba(0,0,0,.2)}.header .subtitle{font-size:1.2em;opacity:.95}.content{padding:40px}.section{margin-bottom:35px}.section h2{color:#00bcd4;font-size:1.8em;margin-bottom:15px;padding-bottom:10px;border-bottom:3px solid #00bcd4}.section h3{color:#667eea;font-size:1.4em;margin:25px 0 15px 0}.section p{line-height:1.8;margin-bottom:15px;font-size:1.05em}ul{margin:15px 0;padding-left:25px}ul li{margin-bottom:12px;line-height:1.7;font-size:1.05em}.highlight-box{background:#f8f9fa;border-left:5px solid #00bcd4;padding:20px;margin:20px 0;border-radius:5px}.steps{background:#e8f4f8;padding:25px;border-radius:10px;margin:20px 0}.steps ol{padding-left:25px}.steps li{margin-bottom:15px;line-height:1.7}.example{background:#fff3cd;border-left:5px solid #ffc107;padding:20px;margin:20px 0;border-radius:5px}.footer{background:#2c3e50;color:#fff;text-align:center;padding:20px;font-size:.9em}strong{color:#00bcd4}code{background:#f4f4f4;padding:2px 6px;border-radius:3px;font-family:'Courier New',monospace;color:#e83e8c}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body> <div class="container"> <div class="header"> <h1>Loop Over Items</h1> <div class="subtitle">Processamento Sequencial Controlado</div> </div> <div class="content"> <div class="section"> <h2>O que o Loop Faz</h2> <p>O nó Loop Over Items (às vezes mostrado como Split in Batches) no n8n é essencial para processamento sequencial, especialmente ao trabalhar com grandes listas e você quer evitar sobrecarregar APIs, atingir limites de taxa ou esgotar a memória processando muitos itens em paralelo.</p> <ul> <li><strong>Divide uma lista de itens de entrada</strong> em lotes menores e gerenciáveis, frequentemente um de cada vez, processando cada um sequencialmente, em vez de em massa ou paralelo</li> <li><strong>Mantém suas automações confiáveis e eficientes em recursos</strong>, lidando com limites de API, requisitos de delay e automação de dados em larga escala</li> </ul> </div> <div class="section"> <h2>Principais Casos de Uso</h2> <ul> <li><strong>Limitação de Taxa de API:</strong> Enviar requisições com segurança para APIs com limite de taxa, processando apenas uma (ou um punhado) de cada vez</li> <li><strong>Grandes Datasets:</strong> Automatizar tarefas como enviar emails, atualizar registros de CRM ou fazer scraping de sites para centenas/milhares de itens sem timeouts ou crashes de sistema</li> <li><strong>Workflows Paginados:</strong> Fazer loop sobre páginas de dados, buscar e processar cada uma por vez, e opcionalmente lidar com tamanho dinâmico de item ou lote</li> <li><strong>Throttling de Workflow:</strong> Adicionar pausas (com o nó Wait) entre lotes, garantindo conformidade com limites de processamento de terceiros ou backend</li> </ul> </div> <div class="section"> <h2>Como Funciona</h2> <div class="steps"> <ol> <li><strong>Adicionar Nó Após Fonte de Dados:</strong> Posicione o nó após um nó produtor de lista (como API, Code, Google Sheets ou nó Aggregate)</li> <li><strong>Definir Tamanho do Lote:</strong> Defina o tamanho do lote, 1 para limites de taxa estritos, ou maior para processamento agrupado</li> <li><strong>Conectar Sua Lógica de Processamento:</strong> Downstream, adicione nós para sua ação (ex: HTTP Request, Email, Transformação de Dados)</li> <li><strong>Loop de Volta:</strong> Conecte o nó de ação de volta à entrada "loop" do nó Loop para execuções repetidas até que todos os lotes sejam processados</li> <li><strong>Finalizar e Sair:</strong> Quando todos os itens estiverem completos, a execução do workflow avança da saída "done" do nó Loop</li> <li><strong>Delays Opcionais:</strong> Insira nós Wait para controlar a velocidade de requisição entre iterações se necessário</li> </ol> </div> </div> <div class="section"> <h2>Melhores Práticas e Dicas</h2> <div class="highlight-box"> <ul> <li><strong>Prefira Loop Over Items/Split in Batches</strong> para chamadas de API para evitar banimentos ou falhas com serviços externos</li> <li><strong>Muitos nós n8n nativamente iteram</strong> através de arrays de entrada, mas loops explícitos fornecem controle preciso e tratamento de erros</li> <li><strong>Sempre defina uma condição de saída clara</strong> ou lista finita de itens para evitar loops infinitos, especialmente ao fazer scraping ou paginar</li> <li><strong>Se precisar processar lotes em paralelo</strong>, ajuste o tamanho do lote ou combine nós paralelos e de loop intencionalmente</li> </ul> </div> </div> <div class="section"> <h2>Exemplo Prático</h2> <div class="example"> <h3>Cenário: Enviar Emails com Limite de Taxa</h3> <p>Você tem 500 contatos para enviar email (com um limite de API de 10 por minuto):</p> <ul> <li><strong>Use Loop Over Items</strong> (tamanho do lote: 1) e um nó Wait (6 segundos)</li> <li>O workflow envia um email, pausa, faz loop para o próximo, e repete até que todos os 500 estejam prontos, evitando banimentos e garantindo operação estável</li> </ul> <p><strong>Resultado:</strong> O nó Loop Over Items torna automações complexas e de larga escala estáveis, controladas e em conformidade com restrições de taxa e memória, uma ferramenta essencial para qualquer construtor sério de n8n.</p> </div> </div> </div> <div class="footer"> <p>n8n Cheatsheet - Loop Over Items Node | Baseado em "Master n8n with 17 Nodes" by Nate Herk</p> </div> </div> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html>

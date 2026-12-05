@@ -1,304 +1,73 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Error Trigger - n8n Cheatsheet</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+<!DOCTYPE html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
         }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-            color: #333;
-        }
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            overflow: hidden;
-        }
-        .header {
-            background: linear-gradient(135deg, #F44336 0%, #D32F2F 100%);
-            color: white;
-            padding: 40px;
-            text-align: center;
-        }
-        .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-        }
-        .header .subtitle {
-            font-size: 1.2em;
-            opacity: 0.95;
-        }
-        .content {
-            padding: 40px;
-        }
-        .section {
-            margin-bottom: 35px;
-        }
-        .section h2 {
-            color: #F44336;
-            font-size: 1.8em;
-            margin-bottom: 15px;
-            padding-bottom: 10px;
-            border-bottom: 3px solid #F44336;
-        }
-        .section h3 {
-            color: #667eea;
-            font-size: 1.4em;
-            margin: 25px 0 15px 0;
-        }
-        .section p {
-            line-height: 1.8;
-            margin-bottom: 15px;
-            font-size: 1.05em;
-        }
-        ul {
-            margin: 15px 0;
-            padding-left: 25px;
-        }
-        ul li {
-            margin-bottom: 12px;
-            line-height: 1.7;
-            font-size: 1.05em;
-        }
-        .highlight-box {
-            background: #f8f9fa;
-            border-left: 5px solid #F44336;
-            padding: 20px;
-            margin: 20px 0;
-            border-radius: 5px;
-        }
-        .use-cases {
-            background: #e8f4f8;
-            padding: 25px;
-            border-radius: 10px;
-            margin: 20px 0;
-        }
-        .example {
-            background: #fff3cd;
-            border-left: 5px solid #ffc107;
-            padding: 20px;
-            margin: 20px 0;
-            border-radius: 5px;
-        }
-        .warning {
-            background: #ffebee;
-            border-left: 5px solid #F44336;
-            padding: 20px;
-            margin: 20px 0;
-            border-radius: 5px;
-        }
-        .footer {
-            background: #2c3e50;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            font-size: 0.9em;
-        }
-        strong {
-            color: #F44336;
-        }
-        code {
-            background: #f4f4f4;
-            padding: 2px 6px;
-            border-radius: 3px;
-            font-family: 'Courier New', monospace;
-            color: #e83e8c;
-        }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>Error Trigger</h1>
-            <div class="subtitle">Tratamento Inteligente de Erros</div>
-            <div style="margin-top: 10px;"><a href="https://linnoff88-dev.github.io/arckhe-ai/" target="_blank" style="color: #00bcd4; text-decoration: none; font-weight: bold;">ARCKHÉ AI</a></div>
-        </div>
-
-        <div class="content">
-            <div class="section">
-                <h2>O que o Error Trigger Faz</h2>
-                <p>O nó Error Trigger no n8n permite que você force intencionalmente a falha de um workflow em pontos específicos, útil para validaçêo de dados, tratamento de casos extremos e implementaçêo de lógica de controle de qualidade robusta.</p>
-
-                <ul>
-                    <li><strong>Interrompe a execuçêo do workflow</strong> imediatamente quando acionado</li>
-                    <li><strong>Registra mensagem de erro customizada</strong> para debugging e monitoramento</li>
-                    <li><strong>Pode ser capturado por workflows de tratamento de erro</strong> para ações de recuperaçêo</li>
-                    <li><strong>Essencial para validaçêo de dados</strong> e garantia de qualidade em automações críticas</li>
-                </ul>
-
-                <img src="images/photo_5093792193734356549_y.jpg" alt="Flow & Core Nodes" style="width: 100%; max-width: 1024px; margin: 2rem auto; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); display: block;" />
-            </div>
-
-            <div class="section">
-                <h2>Principais Casos de Uso</h2>
-                <div class="use-cases">
-                    <ul>
-                        <li><strong>Validaçêo de Dados:</strong> Falhar o workflow se dados críticos estiverem faltando ou inválidos</li>
-                        <li><strong>Controle de Qualidade:</strong> Verificar se condições específicas sêo atendidas antes de continuar</li>
-                        <li><strong>Limites de Negócio:</strong> Impor regras de negócio estritas (ex: nêo processar pedidos acima de certo valor sem aprovaçêo)</li>
-                        <li><strong>Debugging:</strong> Forçar falha em pontos específicos durante desenvolvimento para testar tratamento de erros</li>
-                        <li><strong>Notificações de Alerta:</strong> Acionar alertas quando condições anormais sêo detectadas</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="section">
-                <h2>Como Configurar</h2>
-                <div class="highlight-box">
-                    <h3>Configuraçêo Básica</h3>
-                    <ol style="padding-left: 25px; margin-top: 15px;">
-                        <li><strong>Inserir o Nó:</strong> Adicione após uma condiçêo IF ou Switch que detecta um estado de erro</li>
-                        <li><strong>Mensagem de Erro:</strong> Configure uma mensagem descritiva que explique por que o erro foi acionado</li>
-                        <li><strong>Dados Contextuais:</strong> Opcionalmente inclua dados relevantes para ajudar no debugging</li>
-                        <li><strong>Conectar Tratamento:</strong> Configure workflow de tratamento de erro se quiser recuperaçêo automática</li>
-                    </ol>
-
-                    <h3 style="margin-top: 25px;">Padrêo Comum de Uso</h3>
-                    <p style="margin-top: 10px;">O Error Trigger é frequentemente usado em combinaçêo com nós IF:</p>
-                    <ul style="margin-top: 10px;">
-                        <li>IF → condiçêo detecta problema</li>
-                        <li>Ramo FALSE → Error Trigger com mensagem descritiva</li>
-                        <li>Ramo TRUE → continua processamento normal</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="section">
-                <h2>Exemplos Práticos</h2>
-                <div class="example">
-                    <h3>Exemplo 1: Validaçêo de Dados Obrigatórios</h3>
-                    <p><strong>Cenário:</strong> Garantir que email e nome estejam presentes</p>
-                    <ul>
-                        <li>IF: verifica se <code>{{ $json.email }}</code> e <code>{{ $json.name }}</code> existem</li>
-                        <li>FALSE → Error Trigger: "Dados obrigatórios ausentes: email ou nome"</li>
-                        <li>TRUE → continua processamento</li>
-                    </ul>
-                </div>
-
-                <div class="example">
-                    <h3>Exemplo 2: Limite de Valor</h3>
-                    <p><strong>Cenário:</strong> Bloquear pedidos acima de R$ 10.000 sem aprovaçêo</p>
-                    <ul>
-                        <li>IF: <code>{{ $json.amount > 10000 && !$json.approved }}</code></li>
-                        <li>TRUE → Error Trigger: "Pedido de R$ {{ $json.amount }} requer aprovaçêo manual"</li>
-                        <li>FALSE → processa pedido normalmente</li>
-                    </ul>
-                </div>
-
-                <div class="example">
-                    <h3>Exemplo 3: Validaçêo de API Response</h3>
-                    <p><strong>Cenário:</strong> Verificar se API retornou dados válidos</p>
-                    <ul>
-                        <li>HTTP Request → busca dados da API</li>
-                        <li>IF: verifica se <code>{{ $json.data.length > 0 }}</code></li>
-                        <li>FALSE → Error Trigger: "API nêo retornou dados - possível problema no serviço"</li>
-                        <li>TRUE → processa dados recebidos</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="section">
-                <h2>Tratamento de Erros</h2>
-                <div class="highlight-box">
-                    <h3>Workflow de Tratamento de Erro</h3>
-                    <p>Você pode criar workflows dedicados para capturar e tratar erros:</p>
-                    <ul style="margin-top: 10px;">
-                        <li><strong>Error Trigger Workflow:</strong> Crie workflow separado que começa com "When workflow error occurs"</li>
-                        <li><strong>Captura Contexto:</strong> Recebe informações sobre qual workflow falhou e por quê</li>
-                        <li><strong>Ações de Recuperaçêo:</strong> Enviar notificações, logar erros, tentar retry, etc.</li>
-                        <li><strong>Alertas:</strong> Notificar equipe via Slack, email ou sistema de monitoring</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="section">
-                <h2>Melhores Práticas</h2>
-                <div class="warning">
-                    <h3>Dicas Importantes</h3>
-                    <ul>
-                        <li><strong>Mensagens Descritivas:</strong> Sempre use mensagens de erro claras e acionáveis</li>
-                        <li><strong>Inclua Contexto:</strong> Adicione dados relevantes que ajudem a identificar a causa</li>
-                        <li><strong>Nêo Abuse:</strong> Use para casos realmente excepcionais, nêo para controle de fluxo normal</li>
-                        <li><strong>Configure Alertas:</strong> Implemente notificações para erros críticos</li>
-                        <li><strong>Log Estruturado:</strong> Considere logar erros em banco de dados ou serviço de monitoring</li>
-                        <li><strong>Documente Condições:</strong> Deixe claro no workflow quais condições acionam cada erro</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="section">
-                <h2>Padrões Avançados</h2>
-                <div class="highlight-box">
-                    <h3>1. Retry com Limite</h3>
-                    <p>Combinar Error Trigger com lógica de retry:</p>
-                    <ul>
-                        <li>Tentar açêo até N vezes</li>
-                        <li>Se todas falharem → Error Trigger</li>
-                        <li>Notificar sobre falha persistente</li>
-                    </ul>
-
-                    <h3 style="margin-top: 20px;">2. Validaçêo em Cascata</h3>
-                    <p>Múltiplas validações em sequência:</p>
-                    <ul>
-                        <li>Validaçêo 1 → IF → Error se falhar</li>
-                        <li>Validaçêo 2 → IF → Error se falhar</li>
-                        <li>Todas passaram → Continua</li>
-                    </ul>
-
-                    <h3 style="margin-top: 20px;">3. Error com Classificaçêo</h3>
-                    <p>Diferentes níveis de severidade:</p>
-                    <ul>
-                        <li>CRITICAL: para workflow imediatamente</li>
-                        <li>WARNING: loga mas continua</li>
-                        <li>INFO: apenas registra para análise</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer">
-            <p>n8n Cheatsheet - Error Trigger Node | Baseado em "Master n8n with 17 Nodes" by Nate Herk</p>
-        </div>
-    </div>
-</body>
-</html>
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>Error Trigger - n8n Cheatsheet</title> <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#667eea 0,#764ba2 100%);min-height:100vh;padding:20px;color:#333}.container{max-width:900px;margin:0 auto;background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden}.header{background:linear-gradient(135deg,#f44336 0,#d32f2f 100%);color:#fff;padding:40px;text-align:center}.header h1{font-size:2.5em;margin-bottom:10px;text-shadow:2px 2px 4px rgba(0,0,0,.2)}.header .subtitle{font-size:1.2em;opacity:.95}.content{padding:40px}.section{margin-bottom:35px}.section h2{color:#f44336;font-size:1.8em;margin-bottom:15px;padding-bottom:10px;border-bottom:3px solid #f44336}.section h3{color:#667eea;font-size:1.4em;margin:25px 0 15px 0}.section p{line-height:1.8;margin-bottom:15px;font-size:1.05em}ul{margin:15px 0;padding-left:25px}ul li{margin-bottom:12px;line-height:1.7;font-size:1.05em}.highlight-box{background:#f8f9fa;border-left:5px solid #f44336;padding:20px;margin:20px 0;border-radius:5px}.use-cases{background:#e8f4f8;padding:25px;border-radius:10px;margin:20px 0}.example{background:#fff3cd;border-left:5px solid #ffc107;padding:20px;margin:20px 0;border-radius:5px}.warning{background:#ffebee;border-left:5px solid #f44336;padding:20px;margin:20px 0;border-radius:5px}.footer{background:#2c3e50;color:#fff;text-align:center;padding:20px;font-size:.9em}strong{color:#f44336}code{background:#f4f4f4;padding:2px 6px;border-radius:3px;font-family:'Courier New',monospace;color:#e83e8c}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body> <div class="container"> <div class="header"> <h1>Error Trigger</h1> <div class="subtitle">Tratamento Inteligente de Erros</div> <div style="margin-top:10px"><a href="https://linnoff88-dev.github.io/arckhe-ai/" target="_blank" style="color:#00bcd4;text-decoration:none;font-weight:700">Arckhé</a></div> </div> <div class="content"> <div class="section"> <h2>O que o Error Trigger Faz</h2> <p>O nó Error Trigger no n8n permite que você force intencionalmente a falha de um workflow em pontos específicos, útil para validação de dados, tratamento de casos extremos e implementação de lógica de controle de qualidade robusta.</p> <ul> <li><strong>Interrompe a execução do workflow</strong> imediatamente quando acionado</li> <li><strong>Registra mensagem de erro customizada</strong> para debugging e monitoramento</li> <li><strong>Pode ser capturado por workflows de tratamento de erro</strong> para ações de recuperação</li> <li><strong>Essencial para validação de dados</strong> e garantia de qualidade em automações críticas</li> </ul> <img src="images/photo_5093792193734356549_y.jpg" alt="Flow & Core Nodes" style="width:100%;max-width:1024px;margin:2rem auto;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:block"> </div> <div class="section"> <h2>Principais Casos de Uso</h2> <div class="use-cases"> <ul> <li><strong>Validação de Dados:</strong> Falhar o workflow se dados críticos estiverem faltando ou inválidos</li> <li><strong>Controle de Qualidade:</strong> Verificar se condições específicas são atendidas antes de continuar</li> <li><strong>Limites de Negócio:</strong> Impor regras de negócio estritas (ex: não processar pedidos acima de certo valor sem aprovação)</li> <li><strong>Debugging:</strong> Forçar falha em pontos específicos durante desenvolvimento para testar tratamento de erros</li> <li><strong>Notificações de Alerta:</strong> Acionar alertas quando condições anormais são detectadas</li> </ul> </div> </div> <div class="section"> <h2>Como Configurar</h2> <div class="highlight-box"> <h3>Configuração Básica</h3> <ol style="padding-left:25px;margin-top:15px"> <li><strong>Inserir o Nó:</strong> Adicione após uma condição IF ou Switch que detecta um estado de erro</li> <li><strong>Mensagem de Erro:</strong> Configure uma mensagem descritiva que explique por que o erro foi acionado</li> <li><strong>Dados Contextuais:</strong> Opcionalmente inclua dados relevantes para ajudar no debugging</li> <li><strong>Conectar Tratamento:</strong> Configure workflow de tratamento de erro se quiser recuperação automática</li> </ol> <h3 style="margin-top:25px">Padrão Comum de Uso</h3> <p style="margin-top:10px">O Error Trigger é frequentemente usado em combinação com nós IF:</p> <ul style="margin-top:10px"> <li>IF → condição detecta problema</li> <li>Ramo FALSE → Error Trigger com mensagem descritiva</li> <li>Ramo TRUE → continua processamento normal</li> </ul> </div> </div> <div class="section"> <h2>Exemplos Práticos</h2> <div class="example"> <h3>Exemplo 1: Validação de Dados Obrigatórios</h3> <p><strong>Cenário:</strong> Garantir que email e nome estejam presentes</p> <ul> <li>IF: verifica se <code>{{ $json.email }}</code> e <code>{{ $json.name }}</code> existem</li> <li>FALSE → Error Trigger: "Dados obrigatórios ausentes: email ou nome"</li> <li>TRUE → continua processamento</li> </ul> </div> <div class="example"> <h3>Exemplo 2: Limite de Valor</h3> <p><strong>Cenário:</strong> Bloquear pedidos acima de R$ 10.000 sem aprovação</p> <ul> <li>IF: <code>{{ $json.amount > 10000 && !$json.approved }}</code></li> <li>TRUE → Error Trigger: "Pedido de R$ {{ $json.amount }} requer aprovação manual"</li> <li>FALSE → processa pedido normalmente</li> </ul> </div> <div class="example"> <h3>Exemplo 3: Validação de API Response</h3> <p><strong>Cenário:</strong> Verificar se API retornou dados válidos</p> <ul> <li>HTTP Request → busca dados da API</li> <li>IF: verifica se <code>{{ $json.data.length > 0 }}</code></li> <li>FALSE → Error Trigger: "API não retornou dados - possível problema no serviço"</li> <li>TRUE → processa dados recebidos</li> </ul> </div> </div> <div class="section"> <h2>Tratamento de Erros</h2> <div class="highlight-box"> <h3>Workflow de Tratamento de Erro</h3> <p>Você pode criar workflows dedicados para capturar e tratar erros:</p> <ul style="margin-top:10px"> <li><strong>Error Trigger Workflow:</strong> Crie workflow separado que começa com "When workflow error occurs"</li> <li><strong>Captura Contexto:</strong> Recebe informações sobre qual workflow falhou e por quê</li> <li><strong>Ações de Recuperação:</strong> Enviar notificações, logar erros, tentar retry, etc.</li> <li><strong>Alertas:</strong> Notificar equipe via Slack, email ou sistema de monitoring</li> </ul> </div> </div> <div class="section"> <h2>Melhores Práticas</h2> <div class="warning"> <h3>Dicas Importantes</h3> <ul> <li><strong>Mensagens Descritivas:</strong> Sempre use mensagens de erro claras e acionáveis</li> <li><strong>Inclua Contexto:</strong> Adicione dados relevantes que ajudem a identificar a causa</li> <li><strong>Não Abuse:</strong> Use para casos realmente excepcionais, não para controle de fluxo normal</li> <li><strong>Configure Alertas:</strong> Implemente notificações para erros críticos</li> <li><strong>Log Estruturado:</strong> Considere logar erros em banco de dados ou serviço de monitoring</li> <li><strong>Documente Condições:</strong> Deixe claro no workflow quais condições acionam cada erro</li> </ul> </div> </div> <div class="section"> <h2>Padrões Avançados</h2> <div class="highlight-box"> <h3>1. Retry com Limite</h3> <p>Combinar Error Trigger com lógica de retry:</p> <ul> <li>Tentar ação até N vezes</li> <li>Se todas falharem → Error Trigger</li> <li>Notificar sobre falha persistente</li> </ul> <h3 style="margin-top:20px">2. Validação em Cascata</h3> <p>Múltiplas validações em sequência:</p> <ul> <li>Validação 1 → IF → Error se falhar</li> <li>Validação 2 → IF → Error se falhar</li> <li>Todas passaram → Continua</li> </ul> <h3 style="margin-top:20px">3. Error com Classificação</h3> <p>Diferentes níveis de severidade:</p> <ul> <li>CRITICAL: para workflow imediatamente</li> <li>WARNING: loga mas continua</li> <li>INFO: apenas registra para análise</li> </ul> </div> </div> </div> <div class="footer"> <p>n8n Cheatsheet - Error Trigger Node | Baseado em "Master n8n with 17 Nodes" by Nate Herk</p> </div> </div> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html>

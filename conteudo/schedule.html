@@ -1,249 +1,35 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Schedule Trigger - Guia Completo | N8N Fundamentos</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>tailwind.config = { darkMode: 'class' }</script>
-  <style>
-    body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
-    .code-block { background: #1e293b; color: #e2e8f0; padding: 1.5rem; border-radius: 0.75rem;
-                  overflow-x: auto; font-family: 'Courier New', monospace; font-size: 0.875rem; line-height: 1.7; }
-    .gradient-text { background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-                     -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-</head>
-<body class="bg-neutral-50 dark:bg-neutral-900">
-  <nav class="sticky top-0 z-50 bg-white dark:bg-neutral-800 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between items-center h-16">
-        <a href="../iniciante.html" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
-          <span>←</span><span class="text-3xl">⏰</span><span>Schedule Trigger</span>
-        </a>
-        <a href="https://linnoff88-dev.github.io/arckhe-ai/" target="_blank" class="text-sm font-bold text-cyan-400 hover:text-cyan-300 transition-colors mr-3">ARCKHÉ AI</a>
-        <button id="theme-toggle" class="p-2 rounded-lg bg-neutral-100 dark:bg-neutral-700">
-          <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-          </svg>
-          <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd"></path>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </nav>
-
-  <section class="bg-gradient-to-br from-emerald-600 via-emerald-700 to-green-800 py-24">
-    <div class="max-w-7xl mx-auto px-4 text-center text-white">
-      <div class="text-8xl mb-8 animate-pulse">⏰</div>
-      <h1 class="text-6xl font-bold mb-6 gradient-text-white">Schedule Trigger</h1>
-      <p class="text-3xl mb-4 text-white/90">Automaçêo hands-free que funciona enquanto você dorme</p>
-      <p class="text-xl text-white/80 max-w-3xl mx-auto">Dispare workflows em horários fixos ou intervalos personalizados - como o cron do Unix, integrado ao n8n</p>
-    </div>
-  </section>
-
-  <section class="max-w-7xl mx-auto px-4 py-20">
-
-    <!-- O QUE FAZ -->
-    <div class="bg-white dark:bg-neutral-800 rounded-3xl shadow-2xl p-12 mb-12">
-      <div class="flex items-center mb-8">
-        <span class="text-6xl mr-6">📚</span>
-        <h2 class="text-5xl font-bold text-neutral-900 dark:text-neutral-100">O que o Schedule Trigger faz?</h2>
-      </div>
-      <p class="text-2xl text-neutral-700 dark:text-neutral-300 mb-8 leading-relaxed">
-        O <strong>Schedule Trigger</strong> dispara workflows baseados em um cronograma que você define, como:
-      </p>
-      <div class="grid md:grid-cols-2 gap-6 mb-8">
-        <div class="bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-6 rounded-xl border-2 border-emerald-200 dark:border-emerald-800">
-          <p class="text-lg font-semibold text-emerald-900 dark:text-emerald-300 mb-2">⏰ Todo dia às 8h</p>
-          <p class="text-neutral-600 dark:text-neutral-400">Horário fixo diário</p>
-        </div>
-        <div class="bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-6 rounded-xl border-2 border-emerald-200 dark:border-emerald-800">
-          <p class="text-lg font-semibold text-emerald-900 dark:text-emerald-300 mb-2">📅 Toda Segunda às 9h</p>
-          <p class="text-neutral-600 dark:text-neutral-400">Semanal específico</p>
-        </div>
-        <div class="bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-6 rounded-xl border-2 border-emerald-200 dark:border-emerald-800">
-          <p class="text-lg font-semibold text-emerald-900 dark:text-emerald-300 mb-2">⚡ A cada 10 minutos</p>
-          <p class="text-neutral-600 dark:text-neutral-400">Intervalos curtos</p>
-        </div>
-        <div class="bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-6 rounded-xl border-2 border-emerald-200 dark:border-emerald-800">
-          <p class="text-lg font-semibold text-emerald-900 dark:text-emerald-300 mb-2">🔧 Expressões CRON</p>
-          <p class="text-neutral-600 dark:text-neutral-400">Padrões customizados</p>
-        </div>
-      </div>
-      <p class="text-xl text-neutral-700 dark:text-neutral-300 leading-relaxed">
-        Funciona como o utilitário Unix cron, mas integrado ao ambiente de workflows do n8n.
-      </p>
-
-      <img src="images/photo_5093792193734356545_y.jpg" alt="Triggers Diagram" class="w-full max-w-4xl mx-auto rounded-xl shadow-2xl my-8" />
-    </div>
-
-    <!-- CASOS DE USO -->
-    <div class="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-3xl p-12 mb-12 border-2 border-emerald-200 dark:border-emerald-800">
-      <div class="flex items-center mb-8">
-        <span class="text-6xl mr-6">🎯</span>
-        <h3 class="text-4xl font-bold text-emerald-900 dark:text-emerald-300">Casos de Uso Principais</h3>
-      </div>
-      <div class="grid md:grid-cols-2 gap-6">
-        <div class="bg-white dark:bg-neutral-800 p-8 rounded-2xl shadow-lg">
-          <p class="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mb-3">🔄 Data Syncs Noturnos</p>
-          <p class="text-lg text-neutral-600 dark:text-neutral-400">Sincronizar com Google Sheets, Notion e outras plataformas durante a madrugada</p>
-        </div>
-        <div class="bg-white dark:bg-neutral-800 p-8 rounded-2xl shadow-lg">
-          <p class="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mb-3">📊 Reports Automáticos</p>
-          <p class="text-lg text-neutral-600 dark:text-neutral-400">Relatórios diários, semanais ou mensais de vendas e analytics</p>
-        </div>
-        <div class="bg-white dark:bg-neutral-800 p-8 rounded-2xl shadow-lg">
-          <p class="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mb-3">📬 Lembretes Agendados</p>
-          <p class="text-lg text-neutral-600 dark:text-neutral-400">Notificações, lembretes ou emails em lote programados</p>
-        </div>
-        <div class="bg-white dark:bg-neutral-800 p-8 rounded-2xl shadow-lg">
-          <p class="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mb-3">🧹 Tarefas de Manutençêo</p>
-          <p class="text-lg text-neutral-600 dark:text-neutral-400">Limpeza de banco de dados, arquivamento recorrente</p>
-        </div>
-        <div class="bg-white dark:bg-neutral-800 p-8 rounded-2xl shadow-lg">
-          <p class="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mb-3">🤖 AI Agents & Bots</p>
-          <p class="text-lg text-neutral-600 dark:text-neutral-400">Busca regular de informações ou postagens automatizadas</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- COMO CONFIGURAR -->
-    <div class="bg-white dark:bg-neutral-800 rounded-3xl shadow-2xl p-12 mb-12">
-      <div class="flex items-center mb-8">
-        <span class="text-6xl mr-6">⚙️</span>
-        <h3 class="text-4xl font-bold text-neutral-900 dark:text-neutral-100">Como Configurar (Passo a Passo)</h3>
-      </div>
-      <div class="space-y-6">
-        <div class="border-l-4 border-emerald-500 pl-6 py-4">
-          <p class="text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-2">1. Adicionar o Node</p>
-          <p class="text-lg text-neutral-600 dark:text-neutral-400">No seu workflow, procure por "Schedule Trigger" e adicione ao canvas</p>
-        </div>
-        <div class="border-l-4 border-emerald-500 pl-6 py-4">
-          <p class="text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-2">2. Configurar Intervalos</p>
-          <p class="text-lg text-neutral-600 dark:text-neutral-400">Escolha entre intervalos (minutos, horas, dias, semanas) ou use padrêo CRON para agendamentos avançados (como "toda terça às 5h")</p>
-        </div>
-        <div class="border-l-4 border-emerald-500 pl-6 py-4">
-          <p class="text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-2">3. Definir Timezone</p>
-          <p class="text-lg text-neutral-600 dark:text-neutral-400">O node usa o timezone do workflow ou do servidor n8n - CONFIRA para evitar execuções no horário errado!</p>
-        </div>
-        <div class="border-l-4 border-emerald-500 pl-6 py-4">
-          <p class="text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-2">4. Conectar o Workflow</p>
-          <p class="text-lg text-neutral-600 dark:text-neutral-400">Anexe o Schedule Trigger aos outros nodes (HTTP requests, processamento de dados, emails)</p>
-        </div>
-        <div class="border-l-4 border-emerald-500 pl-6 py-4">
-          <p class="text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-2">5. Ativar o Workflow</p>
-          <p class="text-lg text-neutral-600 dark:text-neutral-400">O workflow DEVE estar ativado para o trigger funcionar. Teste com execuções manuais primeiro!</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- EXEMPLO REAL -->
-    <div class="bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 rounded-3xl p-12 mb-12 border-2 border-emerald-200 dark:border-emerald-800">
-      <div class="flex items-center mb-8">
-        <span class="text-6xl mr-6">💡</span>
-        <h3 class="text-4xl font-bold text-emerald-900 dark:text-emerald-300">Exemplo Prático: Automaçêo Toda Segunda às 9h</h3>
-      </div>
-      <div class="bg-white dark:bg-neutral-800 rounded-2xl p-8 shadow-lg">
-        <p class="text-xl text-neutral-700 dark:text-neutral-300 mb-6 font-semibold">Cenário: Executar workflow toda segunda-feira às 9h da manhê</p>
-        <div class="code-block mb-6">
-<span class="text-emerald-400">// Configuraçêo do Schedule Trigger</span>
-
-<span class="text-blue-400">Modo:</span> Weekly (Semanal)
-<span class="text-blue-400">Weeks Between Triggers:</span> 1
-<span class="text-blue-400">Weekday:</span> Monday (Segunda-feira)
-<span class="text-blue-400">Hour:</span> 9
-<span class="text-blue-400">Minute:</span> 0
-<span class="text-blue-400">Timezone:</span> America/Sao_Paulo
-
-<span class="text-emerald-400">// Conecte aos próximos nodes:</span>
-Schedule Trigger → HTTP Request → Edit Fields → Send Email
-        </div>
-        <p class="text-lg text-neutral-600 dark:text-neutral-400">⚡ <strong>Resultado:</strong> O workflow dispara automaticamente toda segunda-feira às 9h, sem intervençêo manual!</p>
-      </div>
-    </div>
-
-    <!-- BEST PRACTICES -->
-    <div class="bg-white dark:bg-neutral-800 rounded-3xl shadow-2xl p-12 mb-12">
-      <div class="flex items-center mb-8">
-        <span class="text-6xl mr-6">✨</span>
-        <h3 class="text-4xl font-bold text-neutral-900 dark:text-neutral-100">Best Practices & Dicas</h3>
-      </div>
-      <div class="space-y-6">
-        <div class="bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-6 rounded-xl border-l-4 border-emerald-500">
-          <p class="text-xl font-bold text-emerald-900 dark:text-emerald-300 mb-2">🔧 Lógica Dinâmica de Horário</p>
-          <p class="text-lg text-neutral-700 dark:text-neutral-300">Se precisa de lógica baseada em valores do banco (ex: executar baseado em data no DB), configure trigger frequente (a cada minuto) e use node IF para decidir se deve prosseguir</p>
-        </div>
-        <div class="bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-6 rounded-xl border-l-4 border-emerald-500">
-          <p class="text-xl font-bold text-emerald-900 dark:text-emerald-300 mb-2">🌍 Sempre Verifique o Timezone</p>
-          <p class="text-lg text-neutral-700 dark:text-neutral-300">Dupla-verificaçêo do timezone PREVINE execuções fora do horário esperado</p>
-        </div>
-        <div class="bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-6 rounded-xl border-l-4 border-emerald-500">
-          <p class="text-xl font-bold text-emerald-900 dark:text-emerald-300 mb-2">⚠️ Cuidado com Frequências Excessivas</p>
-          <p class="text-lg text-neutral-700 dark:text-neutral-300">Intervalos muito curtos (a cada minuto) podem impactar os recursos da instância n8n</p>
-        </div>
-        <div class="bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-6 rounded-xl border-l-4 border-emerald-500">
-          <p class="text-xl font-bold text-emerald-900 dark:text-emerald-300 mb-2">🎯 Teste Primeiro!</p>
-          <p class="text-lg text-neutral-700 dark:text-neutral-300">Sempre execute manualmente antes de ativar - confirme que todo o workflow funciona corretamente</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- CTA FINAL -->
-    <div class="bg-gradient-to-br from-emerald-600 to-green-600 text-white rounded-3xl p-12 text-center shadow-2xl">
-      <span class="text-7xl mb-6 block">🎓</span>
-      <h3 class="text-4xl font-bold mb-6">Domine o Schedule Trigger!</h3>
-      <p class="text-xl mb-8 max-w-3xl mx-auto">O Schedule Trigger é a ferramenta essencial para automações confiáveis e recorrentes, permitindo que seus processos de negócio operem no piloto automático.</p>
-      <div class="flex gap-6 justify-center flex-wrap">
-        <a href="../iniciante.html" class="bg-white text-emerald-600 px-10 py-5 rounded-2xl font-bold text-xl hover:bg-neutral-100 transition-all shadow-lg transform hover:scale-105">
-          ← Voltar ao Curso
-        </a>
-        <a href="../downloads/schedule.md" download class="bg-white/20 backdrop-blur-sm text-white px-10 py-5 rounded-2xl font-bold text-xl hover:bg-white/30 transition-all border-2 border-white/50">
-          📥 Download Material
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <footer class="bg-neutral-900 text-white py-16">
-    <div class="max-w-7xl mx-auto px-4 text-center">
-      <p class="text-neutral-400 text-lg">&copy; 2025 N8N Academy - Fundamentos Completos</p>
-      <p class="text-neutral-500 mt-2">Conteúdo baseado no n8n Cheatsheet 2026 by Nate Herk</p>
-    </div>
-  </footer>
-
-  <script>
-    const themeToggleBtn = document.getElementById('theme-toggle');
+<!DOCTYPE html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>Schedule Trigger - Guia Completo | N8N Fundamentos</title> <script src="https://cdn.tailwindcss.com"></script> <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Atkinson+Hyperlegible&display=swap" rel="stylesheet"> <script>tailwind.config = { darkMode: 'class' }</script> <style>body{font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}.code-block{background:#1e293b;color:#e2e8f0;padding:1.5rem;border-radius:.75rem;overflow-x:auto;font-family:'Courier New',monospace;font-size:.875rem;line-height:1.7}.gradient-text{background:linear-gradient(135deg,#10b981 0,#059669 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body class="bg-neutral-50 dark:bg-neutral-900"> <nav class="sticky top-0 z-50 bg-white dark:bg-neutral-800 shadow-sm"> <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"> <div class="flex justify-between items-center h-16"> <a href="../iniciante.html" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-2"> <span>←</span><span class="text-3xl">⏰</span><span>Schedule Trigger</span> </a> <a href="https://linnoff88-dev.github.io/arckhe-ai/" target="_blank" class="text-sm font-bold text-cyan-400 hover:text-cyan-300 transition-colors mr-3">Arckhé</a> <button id="theme-toggle" class="p-2 rounded-lg bg-neutral-100 dark:bg-neutral-700"> <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"> <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path> </svg> <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"> <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd"></path> </svg> </button> </div> </div> </nav> <section class="bg-gradient-to-br from-emerald-600 via-emerald-700 to-green-800 py-24"> <div class="max-w-7xl mx-auto px-4 text-center text-white"> <div class="text-8xl mb-8 animate-pulse">⏰</div> <h1 class="text-6xl font-bold mb-6 gradient-text-white">Schedule Trigger</h1> <p class="text-3xl mb-4 text-white/90">Automação hands-free que funciona enquanto você dorme</p> <p class="text-xl text-white/80 max-w-3xl mx-auto">Dispare workflows em horários fixos ou intervalos personalizados - como o cron do Unix, integrado ao n8n</p> </div> </section> <section class="max-w-7xl mx-auto px-4 py-20"> <div class="bg-white dark:bg-neutral-800 rounded-3xl shadow-2xl p-12 mb-12"> <div class="flex items-center mb-8"> <span class="text-6xl mr-6">📚</span> <h2 class="text-5xl font-bold text-neutral-900 dark:text-neutral-100">O que o Schedule Trigger faz?</h2> </div> <p class="text-2xl text-neutral-700 dark:text-neutral-300 mb-8 leading-relaxed"> O <strong>Schedule Trigger</strong> dispara workflows baseados em um cronograma que você define, como: </p> <div class="grid md:grid-cols-2 gap-6 mb-8"> <div class="bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-6 rounded-xl border-2 border-emerald-200 dark:border-emerald-800"> <p class="text-lg font-semibold text-emerald-900 dark:text-emerald-300 mb-2">⏰ Todo dia às 8h</p> <p class="text-neutral-600 dark:text-neutral-400">Horário fixo diário</p> </div> <div class="bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-6 rounded-xl border-2 border-emerald-200 dark:border-emerald-800"> <p class="text-lg font-semibold text-emerald-900 dark:text-emerald-300 mb-2">📅 Toda Segunda às 9h</p> <p class="text-neutral-600 dark:text-neutral-400">Semanal específico</p> </div> <div class="bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-6 rounded-xl border-2 border-emerald-200 dark:border-emerald-800"> <p class="text-lg font-semibold text-emerald-900 dark:text-emerald-300 mb-2">⚡ A cada 10 minutos</p> <p class="text-neutral-600 dark:text-neutral-400">Intervalos curtos</p> </div> <div class="bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-6 rounded-xl border-2 border-emerald-200 dark:border-emerald-800"> <p class="text-lg font-semibold text-emerald-900 dark:text-emerald-300 mb-2">🔧 Expressões CRON</p> <p class="text-neutral-600 dark:text-neutral-400">Padrões customizados</p> </div> </div> <p class="text-xl text-neutral-700 dark:text-neutral-300 leading-relaxed"> Funciona como o utilitário Unix cron, mas integrado ao ambiente de workflows do n8n. </p> <img src="images/photo_5093792193734356545_y.jpg" alt="Triggers Diagram" class="w-full max-w-4xl mx-auto rounded-xl shadow-2xl my-8"> </div> <div class="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-3xl p-12 mb-12 border-2 border-emerald-200 dark:border-emerald-800"> <div class="flex items-center mb-8"> <span class="text-6xl mr-6">🎯</span> <h3 class="text-4xl font-bold text-emerald-900 dark:text-emerald-300">Casos de Uso Principais</h3> </div> <div class="grid md:grid-cols-2 gap-6"> <div class="bg-white dark:bg-neutral-800 p-8 rounded-2xl shadow-lg"> <p class="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mb-3">🔄 Data Syncs Noturnos</p> <p class="text-lg text-neutral-600 dark:text-neutral-400">Sincronizar com Google Sheets, Notion e outras plataformas durante a madrugada</p> </div> <div class="bg-white dark:bg-neutral-800 p-8 rounded-2xl shadow-lg"> <p class="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mb-3">📊 Reports Automáticos</p> <p class="text-lg text-neutral-600 dark:text-neutral-400">Relatórios diários, semanais ou mensais de vendas e analytics</p> </div> <div class="bg-white dark:bg-neutral-800 p-8 rounded-2xl shadow-lg"> <p class="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mb-3">📬 Lembretes Agendados</p> <p class="text-lg text-neutral-600 dark:text-neutral-400">Notificações, lembretes ou emails em lote programados</p> </div> <div class="bg-white dark:bg-neutral-800 p-8 rounded-2xl shadow-lg"> <p class="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mb-3">🧹 Tarefas de Manutenção</p> <p class="text-lg text-neutral-600 dark:text-neutral-400">Limpeza de banco de dados, arquivamento recorrente</p> </div> <div class="bg-white dark:bg-neutral-800 p-8 rounded-2xl shadow-lg"> <p class="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mb-3">🤖 AI Agents & Bots</p> <p class="text-lg text-neutral-600 dark:text-neutral-400">Busca regular de informações ou postagens automatizadas</p> </div> </div> </div> <div class="bg-white dark:bg-neutral-800 rounded-3xl shadow-2xl p-12 mb-12"> <div class="flex items-center mb-8"> <span class="text-6xl mr-6">⚙️</span> <h3 class="text-4xl font-bold text-neutral-900 dark:text-neutral-100">Como Configurar (Passo a Passo)</h3> </div> <div class="space-y-6"> <div class="border-l-4 border-emerald-500 pl-6 py-4"> <p class="text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-2">1. Adicionar o Node</p> <p class="text-lg text-neutral-600 dark:text-neutral-400">No seu workflow, procure por "Schedule Trigger" e adicione ao canvas</p> </div> <div class="border-l-4 border-emerald-500 pl-6 py-4"> <p class="text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-2">2. Configurar Intervalos</p> <p class="text-lg text-neutral-600 dark:text-neutral-400">Escolha entre intervalos (minutos, horas, dias, semanas) ou use padrão CRON para agendamentos avançados (como "toda terça às 5h")</p> </div> <div class="border-l-4 border-emerald-500 pl-6 py-4"> <p class="text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-2">3. Definir Timezone</p> <p class="text-lg text-neutral-600 dark:text-neutral-400">O node usa o timezone do workflow ou do servidor n8n - CONFIRA para evitar execuções no horário errado!</p> </div> <div class="border-l-4 border-emerald-500 pl-6 py-4"> <p class="text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-2">4. Conectar o Workflow</p> <p class="text-lg text-neutral-600 dark:text-neutral-400">Anexe o Schedule Trigger aos outros nodes (HTTP requests, processamento de dados, emails)</p> </div> <div class="border-l-4 border-emerald-500 pl-6 py-4"> <p class="text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-2">5. Ativar o Workflow</p> <p class="text-lg text-neutral-600 dark:text-neutral-400">O workflow DEVE estar ativado para o trigger funcionar. Teste com execuções manuais primeiro!</p> </div> </div> </div> <div class="bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 rounded-3xl p-12 mb-12 border-2 border-emerald-200 dark:border-emerald-800"> <div class="flex items-center mb-8"> <span class="text-6xl mr-6">💡</span> <h3 class="text-4xl font-bold text-emerald-900 dark:text-emerald-300">Exemplo Prático: Automação Toda Segunda às 9h</h3> </div> <div class="bg-white dark:bg-neutral-800 rounded-2xl p-8 shadow-lg"> <p class="text-xl text-neutral-700 dark:text-neutral-300 mb-6 font-semibold">Cenário: Executar workflow toda segunda-feira às 9h da manhê</p> <div class="code-block mb-6"> <span class="text-emerald-400">// Configuração do Schedule Trigger</span> <span class="text-blue-400">Modo:</span> Weekly (Semanal) <span class="text-blue-400">Weeks Between Triggers:</span> 1 <span class="text-blue-400">Weekday:</span> Monday (Segunda-feira) <span class="text-blue-400">Hour:</span> 9 <span class="text-blue-400">Minute:</span> 0 <span class="text-blue-400">Timezone:</span> America/Sao_Paulo <span class="text-emerald-400">// Conecte aos próximos nodes:</span> Schedule Trigger → HTTP Request → Edit Fields → Send Email </div> <p class="text-lg text-neutral-600 dark:text-neutral-400">⚡ <strong>Resultado:</strong> O workflow dispara automaticamente toda segunda-feira às 9h, sem intervenção manual!</p> </div> </div> <div class="bg-white dark:bg-neutral-800 rounded-3xl shadow-2xl p-12 mb-12"> <div class="flex items-center mb-8"> <span class="text-6xl mr-6">✨</span> <h3 class="text-4xl font-bold text-neutral-900 dark:text-neutral-100">Best Practices & Dicas</h3> </div> <div class="space-y-6"> <div class="bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-6 rounded-xl border-l-4 border-emerald-500"> <p class="text-xl font-bold text-emerald-900 dark:text-emerald-300 mb-2">🔧 Lógica Dinâmica de Horário</p> <p class="text-lg text-neutral-700 dark:text-neutral-300">Se precisa de lógica baseada em valores do banco (ex: executar baseado em data no DB), configure trigger frequente (a cada minuto) e use node IF para decidir se deve prosseguir</p> </div> <div class="bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-6 rounded-xl border-l-4 border-emerald-500"> <p class="text-xl font-bold text-emerald-900 dark:text-emerald-300 mb-2">🌍 Sempre Verifique o Timezone</p> <p class="text-lg text-neutral-700 dark:text-neutral-300">Dupla-verificação do timezone PREVINE execuções fora do horário esperado</p> </div> <div class="bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-6 rounded-xl border-l-4 border-emerald-500"> <p class="text-xl font-bold text-emerald-900 dark:text-emerald-300 mb-2">⚠️ Cuidado com Frequências Excessivas</p> <p class="text-lg text-neutral-700 dark:text-neutral-300">Intervalos muito curtos (a cada minuto) podem impactar os recursos da instância n8n</p> </div> <div class="bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-6 rounded-xl border-l-4 border-emerald-500"> <p class="text-xl font-bold text-emerald-900 dark:text-emerald-300 mb-2">🎯 Teste Primeiro!</p> <p class="text-lg text-neutral-700 dark:text-neutral-300">Sempre execute manualmente antes de ativar - confirme que todo o workflow funciona corretamente</p> </div> </div> </div> <div class="bg-gradient-to-br from-emerald-600 to-green-600 text-white rounded-3xl p-12 text-center shadow-2xl"> <span class="text-7xl mb-6 block">🎓</span> <h3 class="text-4xl font-bold mb-6">Domine o Schedule Trigger!</h3> <p class="text-xl mb-8 max-w-3xl mx-auto">O Schedule Trigger é a ferramenta essencial para automações confiáveis e recorrentes, permitindo que seus processos de negócio operem no piloto automático.</p> <div class="flex gap-6 justify-center flex-wrap"> <a href="../iniciante.html" class="bg-white text-emerald-600 px-10 py-5 rounded-2xl font-bold text-xl hover:bg-neutral-100 transition-all shadow-lg transform hover:scale-105"> ← Voltar ao Curso </a> <a href="../downloads/schedule.md" download class="bg-white/20 backdrop-blur-sm text-white px-10 py-5 rounded-2xl font-bold text-xl hover:bg-white/30 transition-all border-2 border-white/50"> 📥 Download Material </a> </div> </div> </section> <footer class="bg-neutral-900 text-white py-16"> <div class="max-w-7xl mx-auto px-4 text-center"> <p class="text-neutral-400 text-lg">&copy; 2025 N8N Academy - Fundamentos Completos</p> <p class="text-neutral-500 mt-2">Conteúdo baseado no n8n Cheatsheet 2026 by Nate Herk</p> </div> </footer> <script> const themeToggleBtn = document.getElementById('theme-toggle');
     const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
     const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
     if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -254,7 +40,45 @@ Schedule Trigger → HTTP Request → Edit Fields → Send Email
       if (document.documentElement.classList.contains('dark')) {
         document.documentElement.classList.remove('dark'); localStorage.setItem('color-theme', 'light');
       } else { document.documentElement.classList.add('dark'); localStorage.setItem('color-theme', 'dark'); }
+    }); </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
     });
-  </script>
-</body>
-</html>
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html>

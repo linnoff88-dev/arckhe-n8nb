@@ -1,265 +1,73 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IF - n8n Cheatsheet</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+<!DOCTYPE html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
         }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-            color: #333;
-        }
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            overflow: hidden;
-        }
-        .header {
-            background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%);
-            color: white;
-            padding: 40px;
-            text-align: center;
-        }
-        .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-        }
-        .header .subtitle {
-            font-size: 1.2em;
-            opacity: 0.95;
-        }
-        .content {
-            padding: 40px;
-        }
-        .section {
-            margin-bottom: 35px;
-        }
-        .section h2 {
-            color: #9C27B0;
-            font-size: 1.8em;
-            margin-bottom: 15px;
-            padding-bottom: 10px;
-            border-bottom: 3px solid #9C27B0;
-        }
-        .section h3 {
-            color: #667eea;
-            font-size: 1.4em;
-            margin: 25px 0 15px 0;
-        }
-        .section p {
-            line-height: 1.8;
-            margin-bottom: 15px;
-            font-size: 1.05em;
-        }
-        ul {
-            margin: 15px 0;
-            padding-left: 25px;
-        }
-        ul li {
-            margin-bottom: 12px;
-            line-height: 1.7;
-            font-size: 1.05em;
-        }
-        .highlight-box {
-            background: #f8f9fa;
-            border-left: 5px solid #9C27B0;
-            padding: 20px;
-            margin: 20px 0;
-            border-radius: 5px;
-        }
-        .steps {
-            background: #e8f4f8;
-            padding: 25px;
-            border-radius: 10px;
-            margin: 20px 0;
-        }
-        .steps ol {
-            padding-left: 25px;
-        }
-        .steps li {
-            margin-bottom: 15px;
-            line-height: 1.7;
-        }
-        .example {
-            background: #fff3cd;
-            border-left: 5px solid #ffc107;
-            padding: 20px;
-            margin: 20px 0;
-            border-radius: 5px;
-        }
-        .code-examples {
-            background: #f4f4f4;
-            padding: 20px;
-            border-radius: 5px;
-            margin: 20px 0;
-        }
-        .code-examples h4 {
-            color: #9C27B0;
-            margin-bottom: 10px;
-        }
-        .footer {
-            background: #2c3e50;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            font-size: 0.9em;
-        }
-        strong {
-            color: #9C27B0;
-        }
-        code {
-            background: #f4f4f4;
-            padding: 2px 6px;
-            border-radius: 3px;
-            font-family: 'Courier New', monospace;
-            color: #e83e8c;
-        }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>IF</h1>
-            <div class="subtitle">Decisões Inteligentes nos Seus Workflows</div>
-        </div>
-
-        <div class="content">
-            <div class="section">
-                <h2>O que o IF Faz</h2>
-                <p>O nó IF no n8n traz poder de tomada de decisêo aos seus workflows, permitindo que automações executem verificações e se ramifiquem com base nas suas condições, seja igualdade, comparaçêo ou lógica customizada.</p>
-
-                <ul>
-                    <li><strong>Avalia uma condiçêo lógica</strong> contra seus dados (ex: "status = active", "amount > 1000", "email includes @company.com")</li>
-                    <li><strong>Envia a execuçêo do workflow por dois ramos:</strong> "true" (se a condiçêo for atendida), ou "false" (se nêo for)</li>
-                    <li><strong>Usado para filtragem avançada</strong>, tratamento de erros, lógica de negócio e roteamento de diferentes ações baseadas em entradas</li>
-                </ul>
-            </div>
-
-            <div class="section">
-                <h2>Principais Casos de Uso</h2>
-                <ul>
-                    <li><strong>Filtragem:</strong> Continuar apenas com itens que atendem um critério específico, como "score > 80" ou "order_status = shipped"</li>
-                    <li><strong>Portões de Qualidade:</strong> Validar registros recebidos, processar apenas aqueles que passam nas verificações</li>
-                    <li><strong>Processamento Condicional:</strong> Rotear dados para diferentes integrações ou notificações dependendo de status/valores</li>
-                    <li><strong>Gerenciamento de Erros:</strong> Ramificar transações falhadas para lógica de retry ou sistemas de alerta</li>
-                    <li><strong>Lógica de Negócio:</strong> Lidar com clientes premium vs. básicos, alertas de alta prioridade ou casos especiais com caminhos separados</li>
-                </ul>
-            </div>
-
-            <div class="section">
-                <h2>Como Configurar e Usar</h2>
-                <div class="steps">
-                    <ol>
-                        <li><strong>Inserir o Nó:</strong> Adicione após qualquer nó onde ramificaçêo baseada em lógica é necessária (ex: Set, HTTP Request)</li>
-
-                        <li><strong>Configurar Condições:</strong>
-                            <ul>
-                                <li>Escolha "Field to Evaluate", entêo defina "Comparison Operation" (igual a, diferente, maior que, contém, começa com, termina com, etc.)</li>
-                                <li>Para casos avançados, use expressões, lógica baseada em JavaScript para avaliar condições complexas (ex: "score > 90 && status == 'active'")</li>
-                            </ul>
-                        </li>
-
-                        <li><strong>Ramos True/False:</strong>
-                            <ul>
-                                <li>Saídas no conector "true" se a condiçêo corresponder, conector "false" caso contrário</li>
-                                <li>Adicione diferentes nós/ações a cada ramo, automações se adaptam a qualquer entrada de dados</li>
-                            </ul>
-                        </li>
-
-                        <li><strong>Testar Execuçêo:</strong> Use dados de teste no desenvolvimento para confirmar comportamento de ramificaçêo antes de ativar seu workflow</li>
-                    </ol>
-                </div>
-            </div>
-
-            <div class="section">
-                <h2>Melhores Práticas e Dicas</h2>
-                <div class="highlight-box">
-                    <ul>
-                        <li><strong>Divida lógica complexa</strong> usando múltiplos nós IF ou combine com nós Switch para ramificaçêo multi-direcional</li>
-                        <li><strong>Agrupe verificações relacionadas</strong> em blocos lógicos para debugging e manutençêo mais fáceis</li>
-                        <li><strong>Para verificar existência de campos</strong>, use verificações de objeto como <code>{{ $json.items.length > 0 }}</code></li>
-                        <li><strong>Use em loops</strong> para terminar iterações sob certas condições (ex: quando "nextPage" é false)</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="section">
-                <h2>Padrões de Exemplo</h2>
-                <div class="code-examples">
-                    <h4>Igualdade básica:</h4>
-                    <code>{{ $json.status === "active" }}</code>
-
-                    <h4>Comparaçêo numérica:</h4>
-                    <code>{{ $json.amount > 1000 }}</code>
-
-                    <h4>String contém:</h4>
-                    <code>{{ $json.email.includes("@company.com") }}</code>
-
-                    <h4>Testes de array/objeto:</h4>
-                    <code>{{ $json.items.length > 0 }}</code>
-                </div>
-            </div>
-
-            <div class="section">
-                <h2>Exemplo Prático</h2>
-                <div class="example">
-                    <h3>Cenário: Filtrar Pedidos por Valor</h3>
-                    <p>Você quer processar pedidos de forma diferente baseado no valor:</p>
-
-                    <ul>
-                        <li><strong>Condiçêo:</strong> <code>{{ $json.amount > 1000 }}</code></li>
-                        <li><strong>Ramo TRUE:</strong> Enviar para aprovaçêo manual e notificar gerente</li>
-                        <li><strong>Ramo FALSE:</strong> Aprovar automaticamente e processar imediatamente</li>
-                    </ul>
-
-                    <p><strong>Resultado:</strong> O nó IF é essencial para automaçêo inteligente de workflows, transformando o n8n de um sistema estático em uma plataforma responsiva que pode adaptar, filtrar e lidar com regras de negócio dinamicamente.</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer">
-            <p>n8n Cheatsheet - IF Node | Baseado em "Master n8n with 17 Nodes" by Nate Herk</p>
-        </div>
-    </div>
-</body>
-</html>
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>IF - n8n Cheatsheet</title> <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#667eea 0,#764ba2 100%);min-height:100vh;padding:20px;color:#333}.container{max-width:900px;margin:0 auto;background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden}.header{background:linear-gradient(135deg,#9c27b0 0,#7b1fa2 100%);color:#fff;padding:40px;text-align:center}.header h1{font-size:2.5em;margin-bottom:10px;text-shadow:2px 2px 4px rgba(0,0,0,.2)}.header .subtitle{font-size:1.2em;opacity:.95}.content{padding:40px}.section{margin-bottom:35px}.section h2{color:#9c27b0;font-size:1.8em;margin-bottom:15px;padding-bottom:10px;border-bottom:3px solid #9c27b0}.section h3{color:#667eea;font-size:1.4em;margin:25px 0 15px 0}.section p{line-height:1.8;margin-bottom:15px;font-size:1.05em}ul{margin:15px 0;padding-left:25px}ul li{margin-bottom:12px;line-height:1.7;font-size:1.05em}.highlight-box{background:#f8f9fa;border-left:5px solid #9c27b0;padding:20px;margin:20px 0;border-radius:5px}.steps{background:#e8f4f8;padding:25px;border-radius:10px;margin:20px 0}.steps ol{padding-left:25px}.steps li{margin-bottom:15px;line-height:1.7}.example{background:#fff3cd;border-left:5px solid #ffc107;padding:20px;margin:20px 0;border-radius:5px}.code-examples{background:#f4f4f4;padding:20px;border-radius:5px;margin:20px 0}.code-examples h4{color:#9c27b0;margin-bottom:10px}.footer{background:#2c3e50;color:#fff;text-align:center;padding:20px;font-size:.9em}strong{color:#9c27b0}code{background:#f4f4f4;padding:2px 6px;border-radius:3px;font-family:'Courier New',monospace;color:#e83e8c}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body> <div class="container"> <div class="header"> <h1>IF</h1> <div class="subtitle">Decisões Inteligentes nos Seus Workflows</div> </div> <div class="content"> <div class="section"> <h2>O que o IF Faz</h2> <p>O nó IF no n8n traz poder de tomada de decisão aos seus workflows, permitindo que automações executem verificações e se ramifiquem com base nas suas condições, seja igualdade, comparação ou lógica customizada.</p> <ul> <li><strong>Avalia uma condição lógica</strong> contra seus dados (ex: "status = active", "amount > 1000", "email includes @company.com")</li> <li><strong>Envia a execução do workflow por dois ramos:</strong> "true" (se a condição for atendida), ou "false" (se não for)</li> <li><strong>Usado para filtragem avançada</strong>, tratamento de erros, lógica de negócio e roteamento de diferentes ações baseadas em entradas</li> </ul> </div> <div class="section"> <h2>Principais Casos de Uso</h2> <ul> <li><strong>Filtragem:</strong> Continuar apenas com itens que atendem um critério específico, como "score > 80" ou "order_status = shipped"</li> <li><strong>Portões de Qualidade:</strong> Validar registros recebidos, processar apenas aqueles que passam nas verificações</li> <li><strong>Processamento Condicional:</strong> Rotear dados para diferentes integrações ou notificações dependendo de status/valores</li> <li><strong>Gerenciamento de Erros:</strong> Ramificar transações falhadas para lógica de retry ou sistemas de alerta</li> <li><strong>Lógica de Negócio:</strong> Lidar com clientes premium vs. básicos, alertas de alta prioridade ou casos especiais com caminhos separados</li> </ul> </div> <div class="section"> <h2>Como Configurar e Usar</h2> <div class="steps"> <ol> <li><strong>Inserir o Nó:</strong> Adicione após qualquer nó onde ramificação baseada em lógica é necessária (ex: Set, HTTP Request)</li> <li><strong>Configurar Condições:</strong> <ul> <li>Escolha "Field to Evaluate", então defina "Comparison Operation" (igual a, diferente, maior que, contém, começa com, termina com, etc.)</li> <li>Para casos avançados, use expressões, lógica baseada em JavaScript para avaliar condições complexas (ex: "score > 90 && status == 'active'")</li> </ul> </li> <li><strong>Ramos True/False:</strong> <ul> <li>Saídas no conector "true" se a condição corresponder, conector "false" caso contrário</li> <li>Adicione diferentes nós/ações a cada ramo, automações se adaptam a qualquer entrada de dados</li> </ul> </li> <li><strong>Testar Execução:</strong> Use dados de teste no desenvolvimento para confirmar comportamento de ramificação antes de ativar seu workflow</li> </ol> </div> </div> <div class="section"> <h2>Melhores Práticas e Dicas</h2> <div class="highlight-box"> <ul> <li><strong>Divida lógica complexa</strong> usando múltiplos nós IF ou combine com nós Switch para ramificação multi-direcional</li> <li><strong>Agrupe verificações relacionadas</strong> em blocos lógicos para debugging e manutenção mais fáceis</li> <li><strong>Para verificar existência de campos</strong>, use verificações de objeto como <code>{{ $json.items.length > 0 }}</code></li> <li><strong>Use em loops</strong> para terminar iterações sob certas condições (ex: quando "nextPage" é false)</li> </ul> </div> </div> <div class="section"> <h2>Padrões de Exemplo</h2> <div class="code-examples"> <h4>Igualdade básica:</h4> <code>{{ $json.status === "active" }}</code> <h4>Comparação numérica:</h4> <code>{{ $json.amount > 1000 }}</code> <h4>String contém:</h4> <code>{{ $json.email.includes("@company.com") }}</code> <h4>Testes de array/objeto:</h4> <code>{{ $json.items.length > 0 }}</code> </div> </div> <div class="section"> <h2>Exemplo Prático</h2> <div class="example"> <h3>Cenário: Filtrar Pedidos por Valor</h3> <p>Você quer processar pedidos de forma diferente baseado no valor:</p> <ul> <li><strong>Condição:</strong> <code>{{ $json.amount > 1000 }}</code></li> <li><strong>Ramo TRUE:</strong> Enviar para aprovação manual e notificar gerente</li> <li><strong>Ramo FALSE:</strong> Aprovar automaticamente e processar imediatamente</li> </ul> <p><strong>Resultado:</strong> O nó IF é essencial para automação inteligente de workflows, transformando o n8n de um sistema estático em uma plataforma responsiva que pode adaptar, filtrar e lidar com regras de negócio dinamicamente.</p> </div> </div> </div> <div class="footer"> <p>n8n Cheatsheet - IF Node | Baseado em "Master n8n with 17 Nodes" by Nate Herk</p> </div> </div> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html>
