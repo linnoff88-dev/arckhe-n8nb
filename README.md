@@ -1,25 +1,32 @@
-[![arckhe-n8nb — ARCKHÉ AI](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-n8nb/)
-
 # arckhe-n8nb — ARCKHÉ AI
 
-Conteúdo do ecossistema **ARCKHÉ AI** publicado neste repositório.
+[![arckhe-n8nb](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-n8nb/)
 
-**URL:** https://linnoff88-dev.github.io/arckhe-n8nb/
+**Conteúdo completo:** [https://linnoff88-dev.github.io/arckhe-n8nb/](https://linnoff88-dev.github.io/arckhe-n8nb/)
 
-## Estrutura
+## O que há neste repositório
 
-| Pasta | Conteúdo |
-|---|---|
-| `Ref/` | Conteúdo publicado |
-| `conteudo/` | Conteúdo publicado |
-| `doc/` | Conteúdo publicado |
-| `downloads/` | Conteúdo publicado |
+- `ANALISE_TRILHA1.md`
+- `COMO_EXPANDIR_NODES.md`
+- `Ref`
+- `comecando.html`
+- `conexoes-apis.html`
+- `conteudo`
+- `doc`
+- `downloads`
+- `generate_complete.py`
+- `index.html`
+- `iniciante-COMPLETO.html`
+- `iniciante-FINAL.html`
 
-## Navegação
+## Na mesma família (N13)
 
-- [Página publicada](https://linnoff88-dev.github.io/arckhe-n8nb/)
-- [Repositório](https://github.com/linnoff88-dev/arckhe-n8nb)
+Outros projetos do núcleo **N13** — Educação ARCKHÉ (cursos temáticos avulsos):
+
+- [curso-monetizacao](https://linnoff88-dev.github.io/arckhe-curso-monetizacao/guia/)
+- [do-prompt-ao-papel](https://linnoff88-dev.github.io/arckhe-do-prompt-ao-papel/guia/)
+- [curso-cinema-ia](https://linnoff88-dev.github.io/arckhe-curso-cinema-ia/guia/)
 
 ---
 
-ARCKHÉ AI · [linnoff88-dev/arckhe-n8nb](https://github.com/linnoff88-dev/arckhe-n8nb)
+ARCKHÉ AI · [arckhe-n8nb](https://github.com/linnoff88-dev/arckhe-n8nb)
